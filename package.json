@@ -24,6 +24,7 @@
     "react-dom": "^18.0.0",
     "tailwind-merge": "^2.5.5",
     "three": "^0.184.0",
+    "tone": "^15.1.22",
     "webgpu-brush": "^3.0.0"
   },
   "devDependencies": {

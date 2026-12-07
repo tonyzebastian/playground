@@ -141,7 +141,7 @@ Interactive infinite canvas showcasing all projects:
 - 10000px canvas boundary
 
 ### 2. Content Sections
-- **Experiences**: Fish school, World clock, Car configurator, Flock in Flight
+- **Experiences**: Fish school, World clock, Car configurator, Flock in Flight, Inkwell
 - **UI Interactions**: Interactive visual demos + chat interface
 - **SVG Animations**: Coin flip, Comet hero, Unlock
 - **Tools**: Drawing canvas, Mosaic Image Lab and Handwriting
@@ -263,6 +263,15 @@ An endless 3D flying game (three.js). The cursor steers a flock of white birds; 
 - Lighting: the painter shader adds direct sun on top of a sky / ground ambient, and reads a sun shadow map that `engine.js` renders each frame from everything on layer 1 (`mesh.layers.enable(1)` makes something cast). Shadows are desktop only; the `lite` path keeps the soft blob shadows.
 - Client-only and static-export safe. Phones (`pointer: coarse` or < 600px) and the gallery preview use the `lite` path. In development `window.__flock` exposes the running game.
 - `AppHeader` takes `tone="light"` for pages with a full-bleed picture behind the breadcrumb.
+
+### Inkwell (`/experiences/inkwell`)
+Draw the playheads: instrument lanes slide left under your strokes, a lane plays wherever a stroke meets it, and each note splashes its colour into a WebGL fluid (`fluid.js`) in its instrument's own way. Strokes, the beads where they play (the sliding notes themselves are hidden) and ripples are drawn inside the fluid's shaders, not on a 2D overlay; keep new visuals there so they share the water's look. `src/app/experiences/inkwell/README.md` documents it.
+- Four kits (Ambient, Lo-fi, Club, Organic) in `inkwellKits.js`; each sets lanes, patterns, tempo, key, scale and palette.
+- The whole stroke counts: crossing a lane's centre plays the note, a graze moves it up or down the scale, the angle sets its length, ink (Ink / Echo / Shimmer) adds repeats or an octave. `findEvents()` in `geometry.js`.
+- Pictures (upload or drop) are traced into strokes in the browser by `pictureTrace.js`.
+- UI is Base UI / shadcn (`components/ui`) plus `Knob.jsx`, not DialKit: one toolbar under the canvas (music, then drawing), and a popover per lane chip. Keep controls few and plain (four knobs per lane); add per-kit sound detail in `inkwellKits.js` instead.
+- Samples are CC0 (VSCO 2 CE, Freesound) in `public/sounds/inkwell/`, rebuilt by `python3 scripts/inkwell/build_samples.py`; keep `CREDITS.md` there. Only the current kit's samples load.
+- Strokes are points `[x, y, w]`, never pixels, whether drawn or traced. Keep it that way.
 
 ### Window 01 DialKit
 - `/feelings/window-01` keeps its art-direction DialKit hidden by default.

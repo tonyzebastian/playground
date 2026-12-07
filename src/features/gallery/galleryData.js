@@ -45,6 +45,12 @@ const galleryCatalog = [
     link: '/experiences/flock',
     backgroundColor: '#3f5f86',
   }),
+  componentCard('inkwell', 'Inkwell', {
+    title: 'Inkwell',
+    size: { width: 280, height: 200 },
+    link: '/experiences/inkwell',
+    backgroundColor: '#f1ede3',
+  }),
   componentCard('physio-studio', 'PhysioStudio', {
     title: 'Isometric Animations',
     size: { width: 300, height: 210 },

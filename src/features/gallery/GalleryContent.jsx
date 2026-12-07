@@ -23,6 +23,7 @@ const componentMap = {
     }),
   ),
   Flock: dynamic(() => import('@/app/experiences/flock/Flock')),
+  Inkwell: dynamic(() => import('@/app/experiences/inkwell/InkwellPreview')),
   PhysioStudio: dynamic(() => import('@/features/gallery/PhysioPreview')),
   CoinFlip: dynamic(() => import('@/app/svg-animations/coinflip/CoinFlip')),
 };

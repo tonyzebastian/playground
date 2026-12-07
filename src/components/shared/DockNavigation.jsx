@@ -39,6 +39,7 @@ export default function DockNavigation() {
   if (
     !mounted ||
     pathname?.startsWith('/experiences/flock') ||
+    pathname?.startsWith('/experiences/inkwell') ||
     pathname?.startsWith('/kalimba') ||
     pathname?.startsWith('/vault/') ||
     pathname?.startsWith('/feelings') ||

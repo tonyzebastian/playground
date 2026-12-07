@@ -1,0 +1,231 @@
+{
+ "piano": {
+  "kind": "pitched",
+  "files": {
+   "A2": "piano/A2.mp3",
+   "C#3": "piano/Cs3.mp3",
+   "F3": "piano/F3.mp3",
+   "A3": "piano/A3.mp3",
+   "C#4": "piano/Cs4.mp3",
+   "F4": "piano/F4.mp3",
+   "A4": "piano/A4.mp3",
+   "C#5": "piano/Cs5.mp3",
+   "F5": "piano/F5.mp3",
+   "A5": "piano/A5.mp3",
+   "C#6": "piano/Cs6.mp3"
+  }
+ },
+ "strings": {
+  "kind": "pitched",
+  "files": {
+   "G2": "strings/G2.mp3",
+   "B2": "strings/B2.mp3",
+   "D3": "strings/D3.mp3",
+   "F#3": "strings/Fs3.mp3",
+   "A3": "strings/A3.mp3",
+   "C4": "strings/C4.mp3",
+   "E4": "strings/E4.mp3",
+   "G4": "strings/G4.mp3",
+   "B4": "strings/B4.mp3",
+   "D5": "strings/D5.mp3"
+  }
+ },
+ "cello": {
+  "kind": "pitched",
+  "files": {
+   "C1": "cello/C1.mp3",
+   "E1": "cello/E1.mp3",
+   "G1": "cello/G1.mp3",
+   "B1": "cello/B1.mp3",
+   "D2": "cello/D2.mp3",
+   "F2": "cello/F2.mp3",
+   "A2": "cello/A2.mp3",
+   "C3": "cello/C3.mp3",
+   "E3": "cello/E3.mp3",
+   "G3": "cello/G3.mp3"
+  }
+ },
+ "harp": {
+  "kind": "pitched",
+  "files": {
+   "D2": "harp/D2.mp3",
+   "F2": "harp/F2.mp3",
+   "A2": "harp/A2.mp3",
+   "C3": "harp/C3.mp3",
+   "E3": "harp/E3.mp3",
+   "G3": "harp/G3.mp3",
+   "B3": "harp/B3.mp3",
+   "D4": "harp/D4.mp3",
+   "F4": "harp/F4.mp3",
+   "A4": "harp/A4.mp3",
+   "C5": "harp/C5.mp3",
+   "E5": "harp/E5.mp3",
+   "G5": "harp/G5.mp3"
+  }
+ },
+ "glock": {
+  "kind": "pitched",
+  "files": {
+   "G4": "glock/G4.mp3",
+   "C5": "glock/C5.mp3",
+   "G5": "glock/G5.mp3",
+   "C6": "glock/C6.mp3",
+   "G6": "glock/G6.mp3"
+  }
+ },
+ "marimba": {
+  "kind": "pitched",
+  "files": {
+   "C2": "marimba/C2.mp3",
+   "G2": "marimba/G2.mp3",
+   "B2": "marimba/B2.mp3",
+   "F3": "marimba/F3.mp3",
+   "C4": "marimba/C4.mp3",
+   "G4": "marimba/G4.mp3",
+   "B4": "marimba/B4.mp3",
+   "F5": "marimba/F5.mp3",
+   "C6": "marimba/C6.mp3"
+  }
+ },
+ "flute": {
+  "kind": "pitched",
+  "files": {
+   "C4": "flute/C4.mp3",
+   "E4": "flute/E4.mp3",
+   "A4": "flute/A4.mp3",
+   "C5": "flute/C5.mp3",
+   "E5": "flute/E5.mp3",
+   "A5": "flute/A5.mp3",
+   "C6": "flute/C6.mp3"
+  }
+ },
+ "pizz": {
+  "kind": "pitched",
+  "files": {
+   "G2": "pizz/G2.mp3",
+   "B2": "pizz/B2.mp3",
+   "D3": "pizz/D3.mp3",
+   "F#3": "pizz/Fs3.mp3",
+   "A3": "pizz/A3.mp3",
+   "C4": "pizz/C4.mp3",
+   "E4": "pizz/E4.mp3",
+   "B4": "pizz/B4.mp3",
+   "D5": "pizz/D5.mp3"
+  }
+ },
+ "upright": {
+  "kind": "pitched",
+  "files": {
+   "E0": "upright/E0.mp3",
+   "G0": "upright/G0.mp3",
+   "C1": "upright/C1.mp3",
+   "E1": "upright/E1.mp3",
+   "G#1": "upright/Gs1.mp3",
+   "C#2": "upright/Cs2.mp3",
+   "E2": "upright/E2.mp3",
+   "G#2": "upright/Gs2.mp3",
+   "B2": "upright/B2.mp3"
+  }
+ },
+ "kalimba": {
+  "kind": "pitched",
+  "files": {
+   "G3": "kalimba/G3.mp3",
+   "A3": "kalimba/A3.mp3",
+   "B3": "kalimba/B3.mp3",
+   "D4": "kalimba/D4.mp3",
+   "E4": "kalimba/E4.mp3",
+   "G4": "kalimba/G4.mp3",
+   "A4": "kalimba/A4.mp3",
+   "B4": "kalimba/B4.mp3",
+   "D5": "kalimba/D5.mp3",
+   "E5": "kalimba/E5.mp3",
+   "G5": "kalimba/G5.mp3"
+  }
+ },
+ "bells": {
+  "kind": "hits",
+  "files": [
+   "bells/1.mp3",
+   "bells/2.mp3",
+   "bells/3.mp3",
+   "bells/5.mp3",
+   "bells/6.mp3",
+   "bells/9.mp3"
+  ]
+ },
+ "timpani": {
+  "kind": "hits",
+  "files": [
+   "timpani/1.mp3",
+   "timpani/2.mp3",
+   "timpani/3.mp3"
+  ]
+ },
+ "congas": {
+  "kind": "hits",
+  "files": [
+   "congas/1.mp3",
+   "congas/2.mp3",
+   "congas/3.mp3",
+   "congas/4.mp3"
+  ]
+ },
+ "bongos": {
+  "kind": "hits",
+  "files": [
+   "bongos/1.mp3",
+   "bongos/2.mp3",
+   "bongos/3.mp3",
+   "bongos/4.mp3"
+  ]
+ },
+ "logdrum": {
+  "kind": "hits",
+  "files": [
+   "logdrum/1.mp3",
+   "logdrum/2.mp3",
+   "logdrum/3.mp3",
+   "logdrum/4.mp3"
+  ]
+ },
+ "shaker": {
+  "kind": "hits",
+  "files": [
+   "shaker/1.mp3",
+   "shaker/2.mp3",
+   "shaker/3.mp3",
+   "shaker/4.mp3"
+  ]
+ },
+ "kick": {
+  "kind": "hits",
+  "files": [
+   "kick/1.mp3",
+   "kick/2.mp3"
+  ]
+ },
+ "brush": {
+  "kind": "hits",
+  "files": [
+   "brush/1.mp3",
+   "brush/2.mp3",
+   "brush/3.mp3"
+  ]
+ },
+ "hat": {
+  "kind": "hits",
+  "files": [
+   "hat/1.mp3",
+   "hat/2.mp3",
+   "hat/3.mp3",
+   "hat/4.mp3"
+  ]
+ },
+ "vinyl": {
+  "kind": "loop",
+  "files": [
+   "vinyl/1.mp3"
+  ]
+ }
+}
