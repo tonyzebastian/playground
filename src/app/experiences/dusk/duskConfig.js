@@ -7,17 +7,17 @@ export const DUSK_CONFIG = {
     haze: [1, 0, 2, 0.01],
   },
   water: {
-    swell: [1, 0, 2, 0.01],
+    swell: [1.16, 0, 2, 0.01],
     roughness: [1, 0.1, 2, 0.01],
     glints: [1, 0, 2, 0.01],
   },
   grass: {
-    wind: [1, 0, 2.5, 0.01],
+    wind: [1.12, 0, 2.5, 0.01],
     density: [1, 0, 1.5, 0.05],
     flutter: [1, 0, 2, 0.01],
   },
   lens: {
-    focalLength: [85, 45, 135, 1],
+    focalLength: [100, 45, 135, 1],
     sunBlur: [0.68, 0, 1.5, 0.01],
     skyBlur: [2.65, 0, 5, 0.05],
     seaBlur: [1.2, 0, 4, 0.05],
@@ -25,7 +25,7 @@ export const DUSK_CONFIG = {
     focusShift: [1, 0, 2, 0.05],
     focus: [2, 0.7, 25, 0.05],
     aperture: [1, 0, 2.5, 0.01],
-    grain: [0.8, 0, 2, 0.01],
+    grain: [0.35, 0, 2, 0.01],
   },
   speed: [1, 0, 2, 0.01],
 };

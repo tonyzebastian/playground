@@ -44,14 +44,17 @@ vec3 sky(vec2 d, float y) {
   vec3 c = mix(vec3(.74,.233,.067), vec3(.36,.285,.214), smoothstep(-.04,.36,y));
   c = mix(c,vec3(.165,.219,.26),smoothstep(.24,.7,y));
   c += vec3(.49,.28,.075)*exp(-r*7.);
-  // A long veil with a broken lower edge and heavier banks on either side.
+  // Break up the cloud cover so warm bands of sky show through at the sides.
   vec2 p = vec2(d.x*3.-time*.003, y*12.8);
   float folds = cloud(p*.54+vec2(1.4,6.7));
   float mist = cloud(p+vec2(folds,folds*1.7));
-  float bank = smoothstep(.27,.69,mist + .15*folds + .12*smoothstep(.1,.85,abs(d.x)));
+  float sides = smoothstep(.09,.4,abs(d.x));
+  float bank = smoothstep(.29,.73,mist + .15*folds);
   bank *= smoothstep(.025,.19,y) * (1.-smoothstep(.25,.5,y));
   float thin = smoothstep(.46,.68,cloud(p*vec2(2.,5.)+3.4)) * smoothstep(.02,.17,y);
-  c = mix(c,vec3(.018,.026,.061)+.035*folds, clamp(bank*1.03+thin*.32,0.,.96));
+  float breaks = smoothstep(.35,.63,cloud(p*vec2(1.7,1.5)+vec2(4.1,8.2)));
+  float cover = clamp(bank+thin*.26,0.,.96)*(1.-sides*breaks*.67);
+  c = mix(c,vec3(.018,.026,.061)+.035*folds,cover);
   // A pale opening above the cloud bank, with a warmer band below it.
   float opening = exp(-d.x*d.x*10.);
   c = mix(c,vec3(.34,.312,.246),opening*smoothstep(.21,.34,y)*.87);
@@ -118,6 +121,7 @@ varying vec2 vUv;
 uniform sampler2D scene, distant, middle, sharp, nearField;
 uniform float focus, aperture, exposure, grain, warmth, time;
 uniform float focalLength, sunBlur, skyBlur, seaBlur, stemBlur;
+uniform float glints, roughness, swell;
 uniform vec2 sun;
 ${noise}
 
@@ -139,6 +143,37 @@ vec4 disk(sampler2D tex, float radius) {
 }
 float blur(float metres) {
   return abs(1./focus-1./metres)*aperture*.036;
+}
+
+// Resolve a few small specular peaks separately from the soft water. The
+// local brightness feeds each glint, which spreads across the lens aperture.
+float waterBokeh(float defocus) {
+  float drop = .392-vUv.y;
+  float x = (vUv.x-sun.x)*1.77778;
+  if (drop <= 0. || abs(x) > .42 || defocus < .001) return 0.;
+  float sum = 0.;
+  const float spacing = .045;
+  float row = floor(drop/spacing);
+  for (int i=-1; i<=1; i++) {
+    float n = row+float(i);
+    if (n < 0.) continue;
+    float phase = time*(.39+.16*hash(vec2(n,3.)))+hash(vec2(n,5.));
+    vec2 key = vec2(n,floor(phase));
+    float age = fract(phase);
+    float peak = sin(age*3.141593);
+    float y = spacing*(n+.28+.32*hash(key+12.)+.16*age);
+    float width = (.044*focalLength/55.+.38*y*roughness);
+    float side = (hash(key+37.)*2.-1.)*min(width,.36);
+    vec2 centre = vec2(sun.x+side*.5625,.392-y);
+    // Average across a few ripples to avoid single-pixel flashes.
+    float radiance = textureLod(scene,centre,2.4).r;
+    float radius = clamp(defocus*(.52+.55*hash(key+71.)),.002,.031);
+    // Diffuse each peak into the surrounding reflection without a hard rim.
+    vec2 delta = vec2(x-side,drop-y)/radius;
+    float glow = exp(-.9*dot(delta,delta));
+    sum += glow*peak*peak*smoothstep(.09,.85,radiance)*min(1.,.00038/(radius*radius));
+  }
+  return sum*glints*smoothstep(0.,.5,swell)*smoothstep(0.,.045,drop)*smoothstep(.001,.008,defocus);
 }
 vec4 grass(sampler2D tex, float radius) {
   vec4 sampleData = disk(tex,radius);
@@ -169,6 +204,8 @@ void main() {
   float skyWeight = smoothstep(.31,.47,vUv.y);
   float softness = mix(seaBlur,skyBlur,skyWeight);
   vec3 b = disk(scene,blur(120.)*softness).rgb;
+  float reflectedLight = smoothstep(.08,.48,b.r);
+  b += vec3(.32,.19,.064)*reflectedLight*waterBokeh(blur(120.)*seaBlur);
   vec2 offset = (vUv-sun)*vec2(1.77778,1.)*(55./focalLength);
   // Resolve the solar disc separately so softening clouds leaves its edge
   // alone. Spread its radiance over a wider area as defocus increases.

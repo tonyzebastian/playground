@@ -346,20 +346,27 @@ void main() {
   float phase = motion.y;
   float h = (p.y+110.)/850.;
   float flex = .5+.5*cos(phase);
-  float t = time - root.x*.00135 - h*(.18+.26*flex) - .16*sin(phase);
+  float t = time - root.x*.0012 - h*(.18+.26*flex) - .16*sin(phase);
 
-  // The leading edge arrives faster than the grass straightens. Both ends
-  // of each interval are calm, even when successive gusts differ in length.
-  float eventId = floor(t/11.);
-  float age = mod(t,11.) - (.55+3.1*windHash(eventId));
-  float rise = 1.45+.85*windHash(eventId+14.)+.25*flex;
-  float fall = 2.6+1.15*windHash(eventId+37.)+.55*flex;
+  // Pairs of gusts, a lull, then a more sustained run. The rhythm repeats
+  // every 49 seconds, but each pass varies in strength and recovery time.
+  const float starts[7] = float[7](0.,5.9,15.1,20.6,28.2,33.9,42.8);
+  float beat = mod(t,49.);
+  int index = 0;
+  for (int i=1; i<7; i++) {
+    if (beat >= starts[i]) index = i;
+  }
+  float eventId = floor(t/49.)*7.+float(index);
+  float age = beat-starts[index]-.12-.32*windHash(eventId);
+  // Each envelope finishes within even the shortest 5.5 second interval.
+  float rise = 1.39+.54*windHash(eventId+14.)+.10*flex;
+  float fall = 2.18+.55*windHash(eventId+37.)+.28*flex;
   float push = smoothstep(0.,rise,age)*(1.-smoothstep(rise,rise+fall,age));
-  float gust = push*(.56+.54*windHash(eventId+71.));
+  float gust = push*(.62+.42*windHash(eventId+71.));
 
   // Slow wander between gusts. Small eddies ruffle the tips as the wind
   // picks up, then the stems ease back a little past their resting pose.
-  float bend = .018*drift(t*.27+8.) + .009*drift(t*.47+phase*3.);
+  float bend = .018*drift(t*.32+8.) + .009*drift(t*.55+phase*3.);
   bend += gust*(.078+.015*drift(t*1.35+phase*.31));
   bend -= .009*push*sin(3.8*(age-rise)-flex);
   float flutterTime = 1.55*t+phase+3.4*(eventId+smoothstep(0.,rise+fall,age));
