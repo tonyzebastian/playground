@@ -25,6 +25,7 @@ float noise2(vec2 p) {
 export const landscape = `
 varying vec2 vUv;
 uniform float time, haze, roughness, swell, glints;
+uniform float focalLength;
 uniform vec2 sun;
 ${noise}
 float cloud(vec2 p) {
@@ -42,18 +43,21 @@ vec3 sky(vec2 d, float y) {
   float r = length(d);
   vec3 c = mix(vec3(.74,.233,.067), vec3(.36,.285,.214), smoothstep(-.04,.36,y));
   c = mix(c,vec3(.165,.219,.26),smoothstep(.24,.7,y));
-  c += vec3(.49,.28,.075)*exp(-r*5.2);
+  c += vec3(.49,.28,.075)*exp(-r*7.);
   // A long veil with a broken lower edge and heavier banks on either side.
-  vec2 p = vec2(d.x*3.-time*.003, y*10.);
+  vec2 p = vec2(d.x*3.-time*.003, y*12.8);
   float folds = cloud(p*.54+vec2(1.4,6.7));
   float mist = cloud(p+vec2(folds,folds*1.7));
   float bank = smoothstep(.27,.69,mist + .15*folds + .12*smoothstep(.1,.85,abs(d.x)));
-  bank *= smoothstep(.025,.3,y) * (1.-smoothstep(.34,.69,y));
+  bank *= smoothstep(.025,.19,y) * (1.-smoothstep(.25,.5,y));
   float thin = smoothstep(.46,.68,cloud(p*vec2(2.,5.)+3.4)) * smoothstep(.02,.17,y);
   c = mix(c,vec3(.018,.026,.061)+.035*folds, clamp(bank*1.03+thin*.32,0.,.96));
-  c += vec3(.49,.182,.028)*haze*exp(-r*5.);
-  c += vec3(1.53,.77,.106)*exp(-r*13.) + vec3(1.,.71,.26)*exp(-r*26.);
-  c += vec3(5.,3.7,1.65)*(1.-smoothstep(.032,.044,r));
+  // A pale opening above the cloud bank, with a warmer band below it.
+  float opening = exp(-d.x*d.x*10.);
+  c = mix(c,vec3(.34,.312,.246),opening*smoothstep(.21,.34,y)*.87);
+  c *= mix(vec3(1.),vec3(1.,.64,.41),opening*(1.-smoothstep(.07,.24,y)));
+  c += vec3(.49,.182,.028)*haze*exp(-r*8.);
+  c += vec3(1.73,.74,.055)*exp(-r*17.) + vec3(1.,.71,.19)*exp(-r*29.);
   return c;
 }
 
@@ -80,7 +84,7 @@ vec3 ocean(float x, float drop) {
     k *= 1.24;
   }
   slope *= .022*swell*(.60+.82*group);
-  float surface = slope.y + .105*(drop-(sun.y-.392));
+  float surface = slope.y + .105*(drop-(sun.y-.392)*55./focalLength);
   float flicker = noise2(p*vec2(3.2,1.5)+vec2(-.22,.8)*t);
   float shine = exp(-abs(surface)*24.);
   float reflection = exp(-x*x*6.);
@@ -97,8 +101,11 @@ vec3 ocean(float x, float drop) {
   return c;
 }
 void main() {
-  vec2 d = (vUv-sun)*vec2(1.77778,1.);
-  float y = vUv.y-.392;
+  // Reframe the distant scene around the sun and horizon while holding
+  // the foreground composition, as if backing away with a longer lens.
+  float field = 55./focalLength;
+  vec2 d = (vUv-sun)*vec2(1.77778,1.)*field;
+  float y = (vUv.y-.392)*field;
   vec3 c;
   if (y >= 0.) c = sky(d,y);
   else c = ocean(d.x,-y);
@@ -110,6 +117,7 @@ export const lens = `
 varying vec2 vUv;
 uniform sampler2D scene, distant, middle, sharp, nearField;
 uniform float focus, aperture, exposure, grain, warmth, time;
+uniform float focalLength, sunBlur, skyBlur, seaBlur, stemBlur;
 uniform vec2 sun;
 ${noise}
 
@@ -132,21 +140,60 @@ vec4 disk(sampler2D tex, float radius) {
 float blur(float metres) {
   return abs(1./focus-1./metres)*aperture*.036;
 }
+vec4 grass(sampler2D tex, float radius) {
+  vec4 sampleData = disk(tex,radius);
+  vec3 base = vec3(.003,.003,.008)*sampleData.a;
+  vec3 rim = vec3(.135,.044,.008)*(sampleData.r/.55);
+  return vec4(base+rim,sampleData.a);
+}
+
+// A small neighbourhood carries the stem's depth into its out-of-focus
+// edges. Divide by coverage so fine seed tips have the same depth as their
+// centres. The regular lens control still works beyond the local depth range.
+float stemRadius(sampler2D tex, float metres) {
+  float lod = max(0.,log2(float(textureSize(tex,0).y)*.013));
+  vec4 data = textureLod(tex,vUv,lod);
+  vec2 local = data.gb/max(data.a,.0001);
+  float main = local.y;
+  float error = abs(local.x-.5)*.2;
+  float planeError = abs(1./metres-1./focus);
+  float defocus = error + max(0.,planeError-.1);
+  float lensRadius = defocus*aperture*mix(.053,.085,main);
+  float baseRadius = stemBlur*mix(.00082,.00028,main);
+  return length(vec2(lensRadius,baseRadius));
+}
 vec3 film(vec3 v) {
   return clamp((v*(2.51*v+.03))/(v*(2.43*v+.59)+.14),0.,1.);
 }
 void main() {
-  vec3 b = disk(scene,blur(120.)*.61).rgb;
-  vec2 offset = (vUv-sun)*vec2(1.77778,1.);
+  float skyWeight = smoothstep(.31,.47,vUv.y);
+  float softness = mix(seaBlur,skyBlur,skyWeight);
+  vec3 b = disk(scene,blur(120.)*softness).rgb;
+  vec2 offset = (vUv-sun)*vec2(1.77778,1.)*(55./focalLength);
+  // Resolve the solar disc separately so softening clouds leaves its edge
+  // alone. Spread its radiance over a wider area as defocus increases.
+  float radius = .038 + sunBlur*.023;
+  float edge = .006 + sunBlur*.065;
+  float core = 1.-smoothstep(radius-edge,radius+edge,length(offset));
+  float visible = smoothstep(.392-edge*.5,.392+edge*.5,vUv.y);
+  b += vec3(5.,3.8,1.28)*core*visible*(.038*.038)/(radius*radius+.2*edge*edge);
   float light = exp(-length(offset)*9.);
   vec3 halo = vec3(.088,.023,.003)*light;
+  // Veiling light lifts the finest strands only where they cross the disc.
+  halo += vec3(.23,.155,.046)*core*visible*(1.-smoothstep(.1,.94,light));
   // Premultiplied coverage from the four distinct stem distances.
-  vec4 back = disk(distant,blur(4.8));
-  vec4 mid = disk(middle,blur(2.45));
-  vec4 pin = disk(sharp,blur(2.));
-  vec4 front = disk(nearField,blur(.68));
+  vec4 back = grass(distant,blur(4.8));
+  // The tips behind the centre recede farther from focus as they rise.
+  float centre = 1.-smoothstep(.10,.20,abs(vUv.x-.505));
+  float recede = centre*smoothstep(.20,.69,vUv.y);
+  vec4 mid = grass(middle,stemRadius(middle,2.45)+recede*.009*aperture);
+  vec4 pin = grass(sharp,stemRadius(sharp,2.));
+  vec4 front = grass(nearField,blur(.68));
   vec3 c = b*(1.-back.a)+back.rgb;
-  c = c*(1.-mid.a)+mid.rgb;
+  // A thin stalk in front of the sun can disappear in the exposure.
+  // Compress its brightest background before combining partial coverage.
+  vec3 midLight = mix(c,min(c,vec3(1.75,1.1,.51)),smoothstep(.0,.5,mid.a));
+  c = midLight*(1.-mid.a)+mid.rgb;
   // Roll off the solar core before resolving subpixel silhouettes.
   // Otherwise a fraction of an uncovered pixel washes out a whole seed.
   vec3 under = min(c,vec3(1.45,1.03,.58));

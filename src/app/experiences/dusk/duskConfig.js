@@ -1,6 +1,6 @@
 export const DUSK_CONFIG = {
   light: {
-    sunHeight: [0.15, 0.015, 0.38, 0.005],
+    sunHeight: [0.125, 0.015, 0.38, 0.005],
     sunPosition: [0.517, 0.2, 0.8, 0.001],
     warmth: [1, 0, 1.6, 0.01],
     exposure: [1, 0.5, 1.6, 0.01],
@@ -17,6 +17,12 @@ export const DUSK_CONFIG = {
     flutter: [1, 0, 2, 0.01],
   },
   lens: {
+    focalLength: [85, 45, 135, 1],
+    sunBlur: [0.68, 0, 1.5, 0.01],
+    skyBlur: [2.65, 0, 5, 0.05],
+    seaBlur: [1.2, 0, 4, 0.05],
+    stemBlur: [2.3, 0, 6, 0.1],
+    focusShift: [1, 0, 2, 0.05],
     focus: [2, 0.7, 25, 0.05],
     aperture: [1, 0, 2.5, 0.01],
     grain: [0.8, 0, 2, 0.01],
