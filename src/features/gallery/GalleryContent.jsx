@@ -16,6 +16,7 @@ const Centered = ({ children }) => (
 );
 
 const componentMap = {
+  Dusk: dynamic(() => import('@/app/experiences/dusk/Dusk')),
   Clock: dynamic(() =>
     import('@/app/experiences/clock/Clock').then((mod) => {
       const Clock = mod.default;

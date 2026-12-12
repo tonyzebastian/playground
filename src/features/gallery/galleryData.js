@@ -25,6 +25,13 @@ const componentCard = (id, component, options) => createGalleryCard(id, {
 });
 
 const galleryCatalog = [
+  componentCard('dusk', 'Dusk', {
+    title: 'Dusk',
+    size: { width: 320, height: 180 },
+    link: '/experiences/dusk',
+    componentProps: { preview: true },
+    backgroundColor: '#151521',
+  }),
   videoCard('evening-window', {
     content: '/thumbnails/evening_window.mp4',
     title: 'Evening Window, July 2026',

@@ -1,0 +1,115 @@
+.page {
+  min-height: 100svh;
+  background: #fcfcfa;
+  color: #242421;
+  padding-bottom: 100px;
+}
+.layout,
+.withPanel {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+  margin: clamp(18px, 4vw, 64px) 5vw 0;
+}
+.withPanel {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.panel {
+  background: white;
+  width: 100%;
+  max-height: 76svh;
+  overflow-y: auto;
+  border: 1px solid #e3e2dc;
+  border-radius: 14px;
+}
+.gallery {
+  width: min(100%, 1320px, max(700px, (100svh - 225px) * 16 / 9));
+}
+.stage,
+.expanded {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #141420;
+}
+.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  aspect-ratio: auto;
+  display: grid;
+  place-items: center;
+  background: #08080a;
+}
+.expanded > div {
+  width: min(100vw, 100dvh * 16 / 9);
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.caption {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: clamp(18px, 2.5vw, 36px);
+}
+.caption h1 {
+  font:
+    400 clamp(18px, 2vw, 26px)/1.4 var(--font-merriweather),
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.caption p {
+  font-size: 15px;
+  color: #62625f;
+  margin-top: 8px;
+}
+.tools {
+  display: flex;
+  gap: 2px;
+}
+.tools button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.tools svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.6;
+}
+.expanded + .caption .tools {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 101;
+  color: white;
+  background: #1115;
+  border-radius: 24px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tools button:hover {
+    background: #8882;
+  }
+}
+@media (max-width: 900px) {
+  .withPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout,
+  .withPanel {
+    margin-inline: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .caption {
+    flex-wrap: wrap;
+  }
+  .tools {
+    margin-left: -10px;
+  }
+}
