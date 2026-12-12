@@ -106,6 +106,7 @@ export function makeGrass(plane) {
   };
   const positions = [],
     motion = [],
+    leaves = [],
     visibility = [],
     depth = [],
     indices = [];
@@ -127,8 +128,15 @@ export function makeGrass(plane) {
 
   // Connected strips sampled along quadratic stems. Seeds swell into pointed
   // husks, then taper into awns finer than a pixel.
-  function strip(a, control, b, base, tip, steps, spindle = false) {
+  function strip(a, control, b, base, tip, steps, spindle = false, pivot = null) {
     const start = positions.length / 3;
+    // A fine awn shares the pivot and axis of the seed it grows from.
+    const joint = pivot || a;
+    const end = pivot ? a : b;
+    const leaf = plane === "sharp" && (spindle || pivot);
+    const axis = leaf ? Math.atan2(end[0] - joint[0], end[1] - joint[1]) : 0;
+    const nx = leaf ? Math.cos(axis) : 0;
+    const ny = leaf ? -Math.sin(axis) : 0;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps,
         s = 1 - t;
@@ -146,6 +154,7 @@ export function makeGrass(plane) {
       for (const side of [-1, 1]) {
         positions.push(x + dy * w * side, y - dx * w * side, side);
         motion.push(root, phase, threshold, spindle ? t : 0);
+        leaves.push(joint[0], joint[1], nx, ny);
         visibility.push(opacity);
         depth.push(distance, mainSprig ? 1 : 0);
       }
@@ -190,6 +199,8 @@ export function makeGrass(plane) {
           0.38 * size,
           0.06 * size,
           2,
+          false,
+          base,
         );
     }
   }
@@ -313,6 +324,7 @@ export function makeGrass(plane) {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("motion", new Float32BufferAttribute(motion, 4));
+  geometry.setAttribute("leaf", new Float32BufferAttribute(leaves, 4));
   geometry.setAttribute("visibility", new Float32BufferAttribute(visibility, 1));
   geometry.setAttribute("stemDepth", new Float32BufferAttribute(depth, 2));
   geometry.setIndex(indices);
@@ -321,11 +333,13 @@ export function makeGrass(plane) {
 
 export const stemVertex = `
 attribute vec4 motion;
+attribute vec4 leaf;
 attribute float visibility;
 attribute vec2 stemDepth;
 varying float vOpacity;
 varying vec2 vFocus;
 uniform float time, wind, flutter, density, focus, focusShift;
+uniform float leafBend, leafTwist;
 varying vec3 vStem;
 
 // Sample the same breeze at neighbouring stems. Randomise the events, never
@@ -377,6 +391,21 @@ void main() {
   float travel = clamp(a*h*focusShift*2.05,-.14,.14);
   float metres = max(.4,stemDepth.x-travel);
   vFocus = vec2(clamp((1./metres-1./focus)*5.+.5,0.,1.),stemDepth.y);
+
+  // The whole sprig follows the same gust. Each leaf catches it at a
+  // different angle and rolls slightly edge-on around its long axis.
+  vec2 normal = leaf.zw;
+  if (dot(normal,normal) > .5) {
+    float id = windHash(dot(leaf.xy,vec2(.37,.61))+phase);
+    float localTime = time*(.76+.48*id)+6.283*id;
+    float ripple = drift(localTime*1.8)+.35*drift(localTime*3.1+13.);
+    float response = min(wind,1.6)*mix(.46,1.,stemDepth.y);
+    float angle = leafBend*response*(.105*gust*normal.x+(.036+.11*gust)*ripple);
+    float roll = leafTwist*response*(.15+.44*gust)*sin(localTime*3.2+ripple);
+    vec2 offset = p-leaf.xy;
+    offset += normal*dot(offset,normal)*(cos(roll)-1.);
+    p = leaf.xy+mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*offset;
+  }
   p = root+mat2(cos(a),-sin(a),sin(a),cos(a))*(p-root);
   vec2 uv = p/vec2(1600.,900.);
   vStem = vec3(uv,position.z*.5+.5+motion.w*.15);

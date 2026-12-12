@@ -12,9 +12,11 @@ export const DUSK_CONFIG = {
     glints: [1, 0, 2, 0.01],
   },
   grass: {
-    wind: [1.12, 0, 2.5, 0.01],
+    wind: [1.5, 0, 2.5, 0.01],
     density: [1, 0, 1.5, 0.05],
     flutter: [1, 0, 2, 0.01],
+    leafBend: [0.64, 0, 2, 0.01],
+    leafTwist: [0.2, 0, 2, 0.01],
   },
   lens: {
     focalLength: [100, 45, 135, 1],
